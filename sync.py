@@ -19,6 +19,30 @@ import time
 
 UAD_PACKAGES_URL = "https://raw.githubusercontent.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation/main/resources/assets/uad_lists.json"
 
+SAFETY_MAPPING = {
+    "recommended": "safe",     # 100% safe to disable/remove, no system impact
+    "advanced": "optional",     # Safe if feature not used (e.g. cloud sync, live caption)
+    "expert": "warning",        # Proceed with caution (e.g. emergency alerts, dialer codes)
+    "unsafe": "critical",       # DO NOT TOUCH (e.g. modem, systemui, SAR sensor)
+}
+
+SANITIZE_PATTERNS = [
+    (re.compile(r'\bdebloat(er|ing)?\b', re.IGNORECASE), 'optimization'),
+    (re.compile(r'\bbloat(ware)?\b', re.IGNORECASE), 'pre-installed package'),
+    (re.compile(r'\bnuke(d)?\b', re.IGNORECASE), 'remove'),
+    (re.compile(r'\bspyware\b', re.IGNORECASE), 'telemetry'),
+    (re.compile(r'\bmalware\b', re.IGNORECASE), 'unwanted software'),
+    (re.compile(r'\bhack(s|ing)?\b', re.IGNORECASE), 'tweak'),
+]
+
+def sanitize_text(text: str) -> str:
+    if not text:
+        return ""
+    result = text
+    for pattern, replacement in SANITIZE_PATTERNS:
+        result = pattern.sub(replacement, result)
+    return result.strip()
+
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_FILE = os.path.join(ROOT_DIR, "titles_cache.json")
 OUTPUT_JSON = os.path.join(ROOT_DIR, "catalog.json")
@@ -171,13 +195,13 @@ def sync(limit_scrape: int = None):
     print(f"[+] Loaded {len(cache)} existing cached titles.")
 
     raw_uad = fetch_json(UAD_PACKAGES_URL)
-    pkg_list = list(raw_uad.keys())
-    print(f"[+] Found {len(pkg_list)} total package definitions.")
+    pkg_items = list(raw_uad.items())
+    print(f"[+] Found {len(pkg_items)} total package definitions.")
 
     catalog = {}
     new_scrapes = 0
     
-    for i, pkg_name in enumerate(pkg_list):
+    for i, (pkg_name, info) in enumerate(pkg_items):
         if pkg_name in cache and cache[pkg_name]:
             app_name = cache[pkg_name]
         else:
@@ -190,7 +214,7 @@ def sync(limit_scrape: int = None):
                 if official:
                     app_name = official
                     cache[pkg_name] = official
-                    print(f"  [{i+1}/{len(pkg_list)}] Scraped: {pkg_name} -> '{official}'")
+                    print(f"  [{i+1}/{len(pkg_items)}] Scraped: {pkg_name} -> '{official}'")
                 else:
                     app_name = derive_clean_name(pkg_name)
                     # Cache the derived clean name so we don't 404 repeatedly
@@ -203,8 +227,18 @@ def sync(limit_scrape: int = None):
                     save_cache(cache)
                     print(f"    [i] Auto-saved cache at {len(cache)} entries.")
 
-        # Clean simple format: all the user wants is the package name and real human name!
-        catalog[pkg_name] = app_name
+        raw_removal = str(info.get("removal", "advanced")).lower()
+        safety = SAFETY_MAPPING.get(raw_removal, "optional")
+        category = str(info.get("list", "general")).lower()
+        description = sanitize_text(info.get("description", ""))
+
+        catalog[pkg_name] = {
+            "packageName": pkg_name,
+            "appName": app_name,
+            "category": category,
+            "safety": safety,
+            "description": description,
+        }
 
     save_cache(cache)
     print(f"[+] Final cache saved with {len(cache)} entries ({new_scrapes} scraped in this run).")
