@@ -50,18 +50,22 @@ The catalog is automatically built into two formats:
 
 - **Pretty JSON:** [`catalog.json`](https://raw.githubusercontent.com/everyonelovespepsicola/android-package-catalog/main/catalog.json) (human-readable, complete metadata).
 - **Minified JSON:** [`catalog.min.json`](https://raw.githubusercontent.com/everyonelovespepsicola/android-package-catalog/main/catalog.min.json) (compressed, low-latency distribution for apps and CLI tools).
+- **Store Mirrors (Pretty JSON):** [`store_urls.json`](https://raw.githubusercontent.com/everyonelovespepsicola/android-package-catalog/main/store_urls.json) (F-Droid & IzzyOnDroid repository mirror URLs).
+- **Store Mirrors (Minified JSON):** [`store_urls.min.json`](https://raw.githubusercontent.com/everyonelovespepsicola/android-package-catalog/main/store_urls.min.json) (compressed mirror list for apps).
 
 ### Schema Sample
 ```json
 {
   "com.google.android.federatedcompute": {
     "packageName": "com.google.android.federatedcompute",
+    "appName": "Private Compute Services",
     "category": "aosp",
     "safety": "safe",
     "description": "FederatedCompute. On-device machine learning optimization for personal devices. Introduced in Android 13."
   },
   "com.sar.main": {
     "packageName": "com.sar.main",
+    "appName": "SAR Sensor",
     "category": "misc",
     "safety": "critical",
     "description": "Specific Absorption Rate (SAR) radio-frequency power manager. Do not disable: regulates radio transmission power and wireless stability."
@@ -73,9 +77,9 @@ The catalog is automatically built into two formats:
 
 ## 🔄 Automated Updates
 
-This repository is maintained autonomously:
-* A scheduled GitHub Actions workflow (`.github/workflows/sync.yml`) runs **weekly every Sunday at 03:00 UTC**.
-* It fetches the latest upstream contributions, runs the sanitization filter, updates both JSON catalogs, and commits new definitions automatically.
+This repository is maintained autonomously by two scheduled GitHub Actions workflows:
+* **Package Catalog (`.github/workflows/sync.yml`):** Runs **weekly every Sunday at 03:00 UTC** via `sync.py`. It fetches the latest upstream UAD-NG definitions, resolves Play Store `appName` titles, runs the sanitization filter, and updates `catalog.json` and `catalog.min.json`.
+* **Store Mirrors (`.github/workflows/sync_mirrors.yml`):** Runs **weekly every Sunday at 04:00 UTC** via `sync_mirrors.py`. It fetches active F-Droid and IzzyOnDroid mirror URLs and updates `store_urls.json` and `store_urls.min.json`.
 
 ---
 
