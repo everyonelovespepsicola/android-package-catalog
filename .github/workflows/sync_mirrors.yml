@@ -1,0 +1,37 @@
+name: Auto Sync Store Mirrors
+
+on:
+  schedule:
+    - cron: '0 4 * * 0' # Runs automatically every Sunday at 04:00 UTC
+  workflow_dispatch:     # Allows manual trigger at any time from GitHub Actions UI
+
+permissions:
+  contents: write
+
+jobs:
+  sync_mirrors:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run store mirror sync
+        run: |
+          python sync_mirrors.py
+
+      - name: Commit and push changes if updated
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add store_urls.json store_urls.min.json
+          if git diff --staged --quiet; then
+            echo "No changes in store mirrors."
+          else
+            git commit -m "chore(mirrors): automated sync of F-Droid and IzzyOnDroid mirrors"
+            git push
+          fi
