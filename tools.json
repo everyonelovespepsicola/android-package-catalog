@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-06T14:05:01Z",
+  "updated_at": "2026-12-13T19:38:21Z",
   "scrcpy": {
-    "version": "v5.0.1",
-    "url": "https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/scrcpy-win64-v5.0.1.zip",
+    "version": "v5.1",
+    "url": "https://github.com/Genymobile/scrcpy/releases/download/v5.1/scrcpy-win64-v5.1.zip",
     "winget": {
       "version": "5.0.1",
       "url": "https://github.com/Genymobile/scrcpy/releases/download/v5.0.1/scrcpy-win32-v5.0.1.zip",
@@ -10,12 +10,12 @@
     }
   },
   "adb": {
-    "version": "37.0.3",
+    "version": "37.0.4",
     "url": "https://dl.google.com/android/repository/platform-tools-latest-windows.zip",
     "winget": {
-      "version": "37.0.3",
-      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip",
-      "sha256": "89D108360A3BF2924D3BEA837239EDACCC22FD6FF5BEFD3787C4348A9FE4F09D"
+      "version": "37.0.4",
+      "url": "https://dl.google.com/android/repository/platform-tools_r37.0.4-win.zip",
+      "sha256": "03970B47FA3FA4115287C1ED1A47226BBEE4D7AF467ABF42B31DDCDBAC02722A"
     }
   }
 }
